@@ -1,0 +1,1927 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>WhatsApp-помощник — отели без сайта</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0c110e;
+      --panel: #111713;
+      --panel-2: #151c18;
+      --panel-3: #1b241e;
+      --line: #27332c;
+      --line-strong: #3a4a40;
+      --text: #e7eee9;
+      --text-soft: #b8c5bc;
+      --muted: #96a69c;
+      --faint: #7f9186;
+      --accent: #3ed38f;
+      --accent-strong: #57e3a2;
+      --accent-ink: #07130d;
+      --accent-dim: rgba(62, 211, 143, .12);
+      --amber: #e8b652;
+      --amber-dim: rgba(232, 182, 82, .12);
+      --red: #ff8272;
+      --red-dim: rgba(255, 130, 114, .12);
+      --focus: #ffd166;
+      --sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-color: #314138 var(--bg);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); }
+    button, input, select { font: inherit; }
+    ::selection { background: rgba(62, 211, 143, .32); color: #fff; }
+
+    :where(a, button, input, select, summary):focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    [hidden] { display: none !important; }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 8px;
+      left: 8px;
+      z-index: 50;
+      padding: 8px 12px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transform: translateY(-160%);
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    .page {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 14px 18px 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 24px;
+      height: 24px;
+      place-items: center;
+      border-radius: 5px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .brand-name {
+      margin: 0;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: .01em;
+    }
+
+    .mode-tag {
+      padding: 2px 6px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .topbar-note {
+      color: var(--faint);
+      font-size: 11px;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 26px;
+      margin-bottom: 10px;
+      padding: 9px 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 62px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .stat strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 650;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-accent strong { color: var(--accent); }
+    .stat-warn strong { color: var(--amber); }
+
+    .progress-cell {
+      flex: 1 1 180px;
+      min-width: 160px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .progress {
+      height: 6px;
+      overflow: hidden;
+      border-radius: 2px;
+      background: #223027;
+    }
+
+    .progress > span {
+      display: block;
+      width: 0;
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width .2s ease;
+    }
+
+    .usage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 18px;
+      margin: 0 0 10px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--amber);
+      border-radius: 4px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .work-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px 18px;
+      margin: 0 0 10px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--accent);
+      border-radius: 4px;
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.45;
+    }
+
+    .work-bar-title {
+      color: var(--accent);
+      font-weight: 650;
+    }
+
+    .work-bar-hint { color: var(--faint); }
+
+    .notice {
+      margin: 0 0 10px;
+      padding: 8px 10px;
+      border: 1px solid rgba(232, 182, 82, .36);
+      border-left: 2px solid var(--amber);
+      border-radius: 4px;
+      background: var(--amber-dim);
+      color: #f0d28e;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: minmax(210px, 1.5fr) minmax(170px, 1fr) minmax(150px, .8fr) auto auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+      padding: 8px 0 10px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(12, 17, 14, .96);
+      backdrop-filter: blur(6px);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-width: 0;
+      height: 34px;
+      padding: 0 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 12.5px;
+    }
+
+    .field input::placeholder { color: var(--faint); }
+    .field input:hover, .field select:hover { border-color: #4b6153; }
+    .field select option { background: var(--panel); color: var(--text); }
+    .field select:disabled { opacity: .55; cursor: not-allowed; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border: 1px solid transparent;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      text-align: center;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color .12s ease, border-color .12s ease, color .12s ease;
+    }
+
+    .btn-primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      border-color: var(--accent-strong);
+      background: var(--accent-strong);
+    }
+
+    .btn-outline {
+      border-color: var(--line-strong);
+      background: transparent;
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      border-color: #4b6354;
+      background: var(--panel-3);
+    }
+
+    .btn-muted {
+      border-color: var(--line);
+      background: transparent;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .btn-muted:hover {
+      border-color: var(--line-strong);
+      background: var(--panel-2);
+      color: var(--text);
+    }
+
+    .btn-fallback {
+      height: 28px;
+      padding: 0 8px;
+      border-color: var(--line);
+      background: var(--panel-2);
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .btn-fallback:hover {
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .btn-work {
+      height: 34px;
+      border-color: var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .btn-work:hover {
+      border-color: #4b6153;
+      background: var(--panel);
+    }
+
+    .btn-work[aria-pressed="true"] {
+      border-color: rgba(62, 211, 143, .45);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .btn-reset {
+      height: 34px;
+      border-color: var(--line-strong);
+      background: transparent;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    .btn-reset:hover {
+      border-color: #4b6153;
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .btn-arrow {
+      font-size: 12px;
+      line-height: 1;
+      opacity: .75;
+    }
+
+    #leads { scroll-margin-top: 74px; }
+
+    .lead-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    .work-mode .lead-list {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .work-mode .empty {
+      max-width: 980px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .work-mode .lead { padding: 18px 20px 20px; }
+
+    .work-mode .lead-title { font-size: 21px; }
+
+    .work-mode .facts {
+      gap: 4px 16px;
+      margin-top: 7px;
+      font-size: 13px;
+    }
+
+    .work-mode .fact-label { font-size: 11px; }
+
+    .work-mode .fact-value,
+    .work-mode .fact-phone { font-size: 13px; }
+
+    .work-mode .chip { font-size: 11.5px; }
+
+    .work-mode .message-details {
+      margin-top: 12px;
+      padding-top: 10px;
+    }
+
+    .work-mode .message-details summary { font-size: 12.5px; }
+
+    .work-mode .message-body { padding: 12px 14px; }
+
+    .work-mode .message-text {
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .work-mode .lead-footer {
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .work-mode .lead-footer .btn {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 7px;
+      font-size: 13.5px;
+    }
+
+    .work-mode .lead-footer .btn-fallback {
+      height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .work-mode .lead-note { font-size: 12px; }
+
+    .work-mode .group-object { padding: 7px 9px; }
+
+    .work-mode .group-object-head { font-size: 13px; }
+
+    .work-mode .group-object-address { font-size: 12px; }
+
+    .lead {
+      min-width: 0;
+      padding: 11px 13px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .lead.is-sent {
+      border-color: #2b4c3c;
+      background: #0f1813;
+    }
+
+    .lead.is-sent .lead-index,
+    .lead.is-sent .lead-title-wrap,
+    .lead.is-sent .message-details,
+    .lead.is-sent .lead-footer { opacity: .58; }
+
+    .lead-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+
+    .lead-index {
+      flex: none;
+      min-width: 21px;
+      padding-top: 3px;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10px;
+      line-height: 1.2;
+    }
+
+    .lead-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lead-title {
+      margin: 0;
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: -.005em;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 12px;
+      margin-top: 5px;
+      color: var(--text-soft);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .fact {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .fact-label {
+      color: var(--faint);
+      font-size: 10px;
+    }
+
+    .fact-value {
+      color: var(--text-soft);
+      overflow-wrap: anywhere;
+    }
+
+    .fact-phone {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .fact-address .fact-value { color: var(--muted); }
+
+    .maps-link {
+      color: var(--accent);
+      font-size: 10.5px;
+      text-decoration: none;
+      white-space: nowrap;
+      border-bottom: 1px dotted rgba(62, 211, 143, .45);
+    }
+
+    .maps-link:hover {
+      color: var(--accent-strong);
+      border-bottom-style: solid;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 5px;
+      border: 1px solid var(--line-strong);
+      border-radius: 3px;
+      background: var(--panel-2);
+      color: var(--text-soft);
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+
+    .check {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.2;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check input {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .lead.is-sent .check {
+      border-color: rgba(62, 211, 143, .38);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .message-details {
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .message-details summary {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 8px;
+      list-style: none;
+      color: var(--text-soft);
+      font-size: 11.5px;
+      line-height: 1.4;
+      cursor: pointer;
+    }
+
+    .message-details summary::-webkit-details-marker { display: none; }
+
+    .message-details summary::before {
+      content: "▸";
+      display: inline-block;
+      width: 10px;
+      color: var(--muted);
+      font-size: 10px;
+      line-height: 1;
+      transition: transform .12s ease;
+    }
+
+    .message-details[open] summary::before { transform: rotate(90deg); }
+
+    .summary-title {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .badge-rule {
+      border-color: var(--line-strong);
+      background: var(--panel-2);
+      color: var(--text-soft);
+    }
+
+    .badge-chars {
+      padding: 0;
+      color: var(--faint);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .badge-link {
+      border-color: rgba(62, 211, 143, .28);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .badge-copy {
+      border-color: rgba(232, 182, 82, .3);
+      background: var(--amber-dim);
+      color: var(--amber);
+    }
+
+    .badge-shared {
+      border-color: rgba(62, 211, 143, .28);
+      background: var(--accent-dim);
+      color: var(--accent);
+    }
+
+    .message-body {
+      margin-top: 7px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-left: 2px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--panel-2);
+    }
+
+    .message-text {
+      margin: 0;
+      color: var(--text-soft);
+      font-size: 13px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .lead-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .lead-note {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .lead-note.warn { color: var(--amber); }
+    .lead-note.error { color: var(--red); }
+
+    .fallback {
+      flex-basis: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding-top: 1px;
+    }
+
+    .fallback-label {
+      color: var(--faint);
+      font-size: 10.5px;
+    }
+
+    .work-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .work-actions .check {
+      height: 46px;
+      padding: 0 16px;
+      border-color: rgba(62, 211, 143, .4);
+      background: var(--accent-dim);
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .work-actions .check:hover { border-color: var(--accent); }
+
+    .work-actions .check input {
+      width: 20px;
+      height: 20px;
+    }
+
+    .btn-skip {
+      height: 46px;
+      padding: 0 18px;
+      border-color: var(--line-strong);
+      background: transparent;
+      color: var(--text);
+      font-size: 13.5px;
+    }
+
+    .btn-skip:hover {
+      border-color: #4b6354;
+      background: var(--panel-3);
+    }
+
+    .empty-action {
+      height: 40px;
+      margin-top: 10px;
+      padding: 0 16px;
+    }
+
+    .group-objects {
+      display: grid;
+      gap: 4px;
+      margin-top: 7px;
+    }
+
+    .group-object {
+      padding: 4px 7px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      background: var(--panel-2);
+    }
+
+    .group-object-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 3px 7px;
+      font-size: 11.5px;
+    }
+
+    .group-object-name {
+      color: var(--text);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .group-object-distance {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 10.5px;
+    }
+
+    .group-object-address {
+      margin-top: 1px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+
+    .empty {
+      margin-top: 4px;
+      padding: 22px 16px;
+      border: 1px dashed var(--line-strong);
+      border-radius: 8px;
+      background: rgba(17, 23, 19, .5);
+      text-align: center;
+    }
+
+    .empty-title {
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .empty-note {
+      margin: 0 auto;
+      max-width: 460px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .skipped {
+      margin-top: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .skipped summary {
+      padding: 9px 12px;
+      color: var(--text-soft);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .skipped summary::marker { color: var(--amber); }
+
+    .skipped ul {
+      margin: 0;
+      padding: 0 12px 11px 32px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+
+    .skipped li {
+      margin: 0 0 6px;
+      overflow-wrap: anywhere;
+    }
+
+    .skipped li:last-child { margin-bottom: 0; }
+    .skipped strong { color: var(--text-soft); font-weight: 600; }
+
+    .footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px 20px;
+      margin-top: 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      color: var(--faint);
+      font-size: 11px;
+      line-height: 1.45;
+    }
+
+    .footer p { margin: 0; }
+
+    @media (max-width: 1020px) {
+      .controls {
+        position: static;
+        grid-template-columns: 1fr 1fr;
+        background: transparent;
+        backdrop-filter: none;
+      }
+
+      .field-search { grid-column: 1 / -1; }
+      .btn-work, .btn-reset { width: 100%; }
+    }
+
+    @media (max-width: 700px) {
+      .page { padding: 10px 12px 24px; }
+
+      .stats { gap: 7px 16px; padding: 8px 10px; }
+      .stat strong { font-size: 16px; }
+      .stat-label { font-size: 9.5px; }
+      .progress-cell { flex-basis: 100%; min-width: 0; }
+
+      .usage { font-size: 11px; }
+
+      .controls {
+        grid-template-columns: 1fr;
+        padding: 8px 0;
+      }
+
+      .field-search, .btn-work, .btn-reset { grid-column: auto; }
+
+      .lead-list { grid-template-columns: 1fr; gap: 8px; }
+      .lead { padding: 10px 11px 11px; }
+      .lead-head { gap: 7px; }
+      .lead-title { font-size: 15px; }
+      .check { padding: 3px 6px; }
+      .btn { height: 31px; padding: 0 9px; font-size: 11.5px; }
+
+      .work-mode .lead { padding: 13px 12px 14px; }
+      .work-mode .lead-title { font-size: 17px; }
+      .work-mode .lead-footer .btn { height: 44px; padding: 0 11px; font-size: 12.5px; }
+
+      .work-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .work-actions .check,
+      .work-actions .btn-skip {
+        width: 100%;
+        height: 46px;
+      }
+
+      .empty-action {
+        width: 100%;
+        height: 40px;
+      }
+
+      .footer { flex-direction: column; gap: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#leads">Перейти к списку отелей</a>
+
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">W</span>
+        <h1 class="brand-name">WhatsApp-помощник</h1>
+        <span class="mode-tag">ручная отправка</span>
+      </div>
+      <span class="topbar-note">локальный файл · без API и Selenium</span>
+    </header>
+
+    <section class="stats" aria-label="Сводка">
+      <div class="stat">
+        <span class="stat-label">Карточек</span>
+        <strong id="stat-total">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Объектов</span>
+        <strong id="stat-objects">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Осталось</span>
+        <strong id="stat-remaining">0</strong>
+      </div>
+      <div class="stat stat-accent">
+        <span class="stat-label">Отправлено</span>
+        <strong id="stat-sent">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Показано</span>
+        <strong id="stat-visible">0</strong>
+      </div>
+      <div class="stat stat-warn">
+        <span class="stat-label">Длинный текст</span>
+        <strong id="stat-long">0</strong>
+      </div>
+      <div class="progress-cell">
+        <div class="progress-label">
+          <span>Прогресс</span>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="progress" id="progress" role="progressbar" aria-label="Отправлено отелей" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="progress-bar"></span>
+        </div>
+      </div>
+    </section>
+
+    <div class="usage">
+      <span>Ссылка открывает чат в текущей вкладке; после отправки — «Назад».</span>
+      <span>Для уже открытого WhatsApp: «Скопировать номер» и «Скопировать текст».</span>
+      <span>Объекты с общим телефоном объединены в одну карточку.</span>
+    </div>
+
+    <div id="storage-warning" class="notice" hidden>
+      Браузер не разрешил сохранять отметки в localStorage. Отметки будут работать до закрытия страницы; после закрытия прогресс сбросится.
+    </div>
+
+    <section class="controls" aria-label="Поиск и фильтры">
+      <div class="field field-search">
+        <label for="search">Поиск</label>
+        <input id="search" type="search" placeholder="Отель, адрес, телефон…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="category">Категория</label>
+        <select id="category">
+          <option value="">Все категории</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="status">Статус</label>
+        <select id="status">
+          <option value="all">Все</option>
+          <option value="pending">Не отправленные</option>
+          <option value="sent">Отправленные</option>
+        </select>
+      </div>
+      <button type="button" id="work-toggle" class="btn btn-work" aria-pressed="false">Рабочий режим</button>
+      <button type="button" id="reset-progress" class="btn btn-reset">Сбросить отметки</button>
+    </section>
+
+    <div id="work-bar" class="work-bar" hidden>
+      <span class="work-bar-title">Рабочий режим</span>
+      <span id="work-progress">В очереди: 0 · пропущено: 0</span>
+      <span class="work-bar-hint">После «Отправлено» или «Пропустить» откроется следующая карточка.</span>
+    </div>
+
+    <main id="leads" aria-label="Список отелей">
+      <div id="lead-list" class="lead-list"></div>
+      <div id="empty" class="empty" hidden>
+        <p class="empty-title" id="empty-title">Пока нечего показать</p>
+        <p class="empty-note" id="empty-note">Измените фильтры или проверьте исходный файл.</p>
+        <button type="button" id="empty-action" class="btn btn-work empty-action" hidden>Вернуть пропущенные в очередь</button>
+      </div>
+    </main>
+
+    <details id="skipped-block" class="skipped" hidden>
+      <summary id="skipped-summary">Пропущенные отели</summary>
+      <ul id="skipped-list"></ul>
+    </details>
+
+    <footer class="footer">
+      <p>Страница локальная: ничего не отправляет и не обращается к WhatsApp API.</p>
+      <p id="source-note"></p>
+    </footer>
+  </div>
+
+  <div id="live" class="sr-only" aria-live="polite"></div>
+
+  <script type="application/json" id="leads-data">__LEADS_JSON__</script>
+  <script>
+    (function () {
+      'use strict';
+
+      const data = JSON.parse(document.getElementById('leads-data').textContent);
+      const leads = Array.isArray(data.leads) ? data.leads : [];
+      const skipped = Array.isArray(data.skipped) ? data.skipped : [];
+      const meta = data.meta && typeof data.meta === 'object' ? data.meta : {};
+      const STORAGE_KEY = 'whatsapp_assistant_sent_v1';
+      const FILTERS_KEY = 'whatsapp_assistant_filters_v1:' + encodeURIComponent(String(meta.source || ''));
+      const WORK_KEY = 'whatsapp_assistant_work_v1:' + encodeURIComponent(String(meta.source || ''));
+
+      const listEl = document.getElementById('lead-list');
+      const emptyEl = document.getElementById('empty');
+      const emptyTitleEl = document.getElementById('empty-title');
+      const emptyNoteEl = document.getElementById('empty-note');
+      const searchEl = document.getElementById('search');
+      const categoryEl = document.getElementById('category');
+      const statusEl = document.getElementById('status');
+      const resetEl = document.getElementById('reset-progress');
+      const workToggleEl = document.getElementById('work-toggle');
+      const workBarEl = document.getElementById('work-bar');
+      const workProgressEl = document.getElementById('work-progress');
+      const emptyActionEl = document.getElementById('empty-action');
+      const liveEl = document.getElementById('live');
+      const storageWarningEl = document.getElementById('storage-warning');
+      const statTotalEl = document.getElementById('stat-total');
+      const statObjectsEl = document.getElementById('stat-objects');
+      const statRemainingEl = document.getElementById('stat-remaining');
+      const statSentEl = document.getElementById('stat-sent');
+      const statVisibleEl = document.getElementById('stat-visible');
+      const statLongEl = document.getElementById('stat-long');
+      const progressEl = document.getElementById('progress');
+      const progressBarEl = document.getElementById('progress-bar');
+      const progressTextEl = document.getElementById('progress-text');
+
+      let storageAvailable = true;
+
+      function showStorageWarning() {
+        storageAvailable = false;
+        if (storageWarningEl) storageWarningEl.hidden = false;
+      }
+
+      function loadSent() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return new Set();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) return new Set();
+          return new Set(parsed.filter(function (value) { return typeof value === 'string'; }));
+        } catch (error) {
+          showStorageWarning();
+          return new Set();
+        }
+      }
+
+      function persistSent() {
+        if (!storageAvailable) return;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(sent)));
+        } catch (error) {
+          showStorageWarning();
+        }
+      }
+
+      function readFilters() {
+        try {
+          const raw = window.sessionStorage.getItem(FILTERS_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (error) {
+          return null;
+        }
+      }
+
+      function saveFilters() {
+        try {
+          window.sessionStorage.setItem(FILTERS_KEY, JSON.stringify({
+            search: searchEl.value,
+            category: categoryEl.value,
+            status: statusEl.value
+          }));
+        } catch (error) {
+          // фильтры просто не переживут перезагрузку страницы
+        }
+      }
+
+      function readWorkState() {
+        const emptyState = { active: false, deferred: new Set(), previousStatus: 'all' };
+        try {
+          const raw = window.sessionStorage.getItem(WORK_KEY);
+          if (!raw) return emptyState;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return emptyState;
+          emptyState.active = parsed.active === true;
+          emptyState.previousStatus = ['all', 'pending', 'sent'].indexOf(parsed.previousStatus) !== -1
+            ? parsed.previousStatus
+            : 'all';
+          if (Array.isArray(parsed.deferred)) {
+            emptyState.deferred = new Set(parsed.deferred.filter(function (key) {
+              return typeof key === 'string';
+            }));
+          }
+          return emptyState;
+        } catch (error) {
+          return emptyState;
+        }
+      }
+
+      function saveWorkState() {
+        try {
+          window.sessionStorage.setItem(WORK_KEY, JSON.stringify({
+            active: work.active,
+            deferred: Array.from(work.deferred),
+            previousStatus: work.previousStatus
+          }));
+        } catch (error) {
+          // рабочий режим продолжится до перезагрузки страницы
+        }
+      }
+
+      let sent = loadSent();
+      let work = readWorkState();
+
+      function node(tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined) element.textContent = text;
+        return element;
+      }
+
+      function formatDistance(value) {
+        if (typeof value !== 'number' || !isFinite(value)) return '';
+        if (value < 1000) return Math.max(1, Math.round(value)) + ' м';
+        const km = value / 1000;
+        return (km < 10 ? km.toFixed(1) : String(Math.round(km))).replace('.', ',') + ' км';
+      }
+
+      function waLink(phone, label, className) {
+        const link = node('a', className, label);
+        link.href = phone.wa_url;
+        link.rel = 'noopener noreferrer';
+        link.title = 'Чат откроется в этой же вкладке';
+        return link;
+      }
+
+      function mapsLink(url, objectName) {
+        const link = node('a', 'maps-link', 'Яндекс Карты ↗');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.title = 'Открыть карточку организации на Яндекс Картах в новой вкладке';
+        if (objectName) {
+          link.setAttribute(
+            'aria-label',
+            'Открыть «' + objectName + '» на Яндекс Картах в новой вкладке'
+          );
+        }
+        return link;
+      }
+
+      function selectText(element) {
+        if (!element) return;
+        const selection = window.getSelection();
+        if (!selection) return;
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+
+      async function writeClipboard(text) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (error) {
+          // переходим к запасному способу ниже
+        }
+
+        const area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.top = '-1000px';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (error) {
+          copied = false;
+        }
+        area.remove();
+        return copied;
+      }
+
+      function resetButtonLabel(button, original, delay) {
+        window.setTimeout(function () {
+          if (button.isConnected) button.textContent = original;
+        }, delay);
+      }
+
+      async function copyMessage(text, button, messageElement) {
+        const original = button.dataset.label || button.textContent;
+        button.dataset.label = original;
+        const copied = await writeClipboard(text);
+        if (copied) {
+          button.textContent = 'Скопировано';
+          if (liveEl) liveEl.textContent = 'Текст сообщения скопирован.';
+          resetButtonLabel(button, original, 1800);
+        } else {
+          const details = messageElement ? messageElement.closest('details') : null;
+          if (details) details.open = true;
+          selectText(messageElement);
+          button.textContent = 'Текст выделен — нажмите Ctrl+C';
+          if (liveEl) {
+            liveEl.textContent = 'Не удалось скопировать автоматически. Текст выделен — нажмите Ctrl+C.';
+          }
+          resetButtonLabel(button, original, 5000);
+        }
+      }
+
+      async function copyPhone(number, button, numberElement) {
+        const original = button.dataset.label || button.textContent;
+        button.dataset.label = original;
+        const copied = await writeClipboard(number);
+        if (copied) {
+          button.textContent = 'Номер скопирован';
+          if (liveEl) liveEl.textContent = 'Номер телефона скопирован: ' + number;
+          resetButtonLabel(button, original, 1800);
+        } else {
+          selectText(numberElement);
+          button.textContent = 'Номер выделен — нажмите Ctrl+C';
+          if (liveEl) {
+            liveEl.textContent = 'Не удалось скопировать автоматически. Номер выделен — нажмите Ctrl+C.';
+          }
+          resetButtonLabel(button, original, 5000);
+        }
+      }
+
+      function populateCategories() {
+        const counts = new Map();
+        leads.forEach(function (lead) {
+          (lead.categories || []).forEach(function (category) {
+            counts.set(category, (counts.get(category) || 0) + 1);
+          });
+        });
+
+        const allOption = categoryEl.options[0];
+        if (allOption && allOption.value === '') {
+          allOption.textContent = 'Все категории (' + leads.length + ')';
+        }
+
+        Array.from(counts.keys()).sort(function (a, b) {
+          return a.localeCompare(b, 'ru');
+        }).forEach(function (category) {
+          const option = document.createElement('option');
+          option.value = category;
+          option.textContent = category + ' (' + counts.get(category) + ')';
+          categoryEl.appendChild(option);
+        });
+      }
+
+      function setSourceNote() {
+        const note = document.getElementById('source-note');
+        if (!note) return;
+        const parts = [];
+        if (meta.source) parts.push('Источник: ' + meta.source);
+        if (meta.generated_at) parts.push('собрано ' + meta.generated_at);
+        note.textContent = parts.join(' · ');
+      }
+
+      function renderSkipped() {
+        if (skipped.length === 0) return;
+        const block = document.getElementById('skipped-block');
+        const summary = document.getElementById('skipped-summary');
+        const list = document.getElementById('skipped-list');
+        if (!block || !summary || !list) return;
+        block.hidden = false;
+        summary.textContent = 'Пропущено отелей: ' + skipped.length + ' — проверьте телефоны';
+        const fragment = document.createDocumentFragment();
+        skipped.forEach(function (item) {
+          const li = document.createElement('li');
+          li.appendChild(node('strong', '', item.name || 'Без названия'));
+          let detail = item.reason ? ' — ' + item.reason : '';
+          if (Array.isArray(item.phones) && item.phones.length > 0) {
+            detail += ': ' + item.phones.map(function (phone) {
+              const original = phone.original ? phone.original + ' — ' : '';
+              return original + (phone.error || 'не удалось распознать');
+            }).join('; ');
+          }
+          li.appendChild(document.createTextNode(detail + '.'));
+          fragment.appendChild(li);
+        });
+        list.appendChild(fragment);
+      }
+
+      function updateStats() {
+        const total = leads.length;
+        let sentCount = 0;
+        let longCount = 0;
+        let objectsCount = 0;
+        leads.forEach(function (lead) {
+          if (sent.has(lead.key)) sentCount += 1;
+          if (lead.prefill === false) longCount += 1;
+          objectsCount += Array.isArray(lead.objects) ? lead.objects.length : 1;
+        });
+        objectsCount += skipped.length;
+        if (typeof meta.total_hotels === 'number' && meta.total_hotels > 0) {
+          objectsCount = meta.total_hotels;
+        }
+        const remaining = total - sentCount;
+        statTotalEl.textContent = String(total);
+        statObjectsEl.textContent = String(objectsCount);
+        statRemainingEl.textContent = String(remaining);
+        statSentEl.textContent = String(sentCount);
+        statLongEl.textContent = String(longCount);
+        const percent = total > 0 ? Math.round((sentCount / total) * 100) : 0;
+        progressBarEl.style.width = percent + '%';
+        progressTextEl.textContent = percent + '%';
+        progressEl.setAttribute('aria-valuenow', String(percent));
+      }
+
+      function matchesFilters(lead) {
+        const query = searchEl.value.trim().toLocaleLowerCase('ru');
+        const category = categoryEl.value;
+        const status = statusEl.value;
+        const isSent = sent.has(lead.key);
+
+        if (status === 'pending' && isSent) return false;
+        if (status === 'sent' && !isSent) return false;
+        if (category && !(lead.categories || []).includes(category)) return false;
+
+        if (query) {
+          const parts = [lead.name, lead.address, lead.message, lead.rule, lead.category];
+          parts.push((lead.categories || []).join(' '));
+          (lead.objects || []).forEach(function (obj) {
+            parts.push(obj.name, obj.address, (obj.categories || []).join(' '));
+          });
+          (lead.phones || []).forEach(function (phone) {
+            parts.push(phone.original, phone.digits);
+          });
+          if (parts.join(' ').toLocaleLowerCase('ru').indexOf(query) === -1) return false;
+        }
+        return true;
+      }
+
+      function objectCountLabel(count) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        let word = 'объектов';
+        if (mod10 === 1 && mod100 !== 11) {
+          word = 'объект';
+        } else if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+          word = 'объекта';
+        }
+        return count + ' ' + word;
+      }
+
+      function leadTitle(lead) {
+        const objects = Array.isArray(lead.objects) ? lead.objects : [];
+        if (lead.duplicate === true && objects.length > 1) {
+          return objectCountLabel(objects.length) + ' в одной карточке';
+        }
+        return lead.name;
+      }
+
+      function syncWorkUi() {
+        document.body.classList.toggle('work-mode', work.active);
+        if (workToggleEl) {
+          workToggleEl.setAttribute('aria-pressed', work.active ? 'true' : 'false');
+          workToggleEl.textContent = work.active ? 'Выйти из режима' : 'Рабочий режим';
+        }
+        if (workBarEl) workBarEl.hidden = !work.active;
+        statusEl.disabled = work.active;
+        if (work.active) statusEl.value = 'pending';
+      }
+
+      function createLeadCard(lead, ordinal, workMode) {
+        const isSent = sent.has(lead.key);
+        const usesPrefill = lead.prefill !== false;
+        const phones = Array.isArray(lead.phones) ? lead.phones : [];
+        const primary = phones[0];
+        const objects = Array.isArray(lead.objects) ? lead.objects : [];
+        const isDuplicate = lead.duplicate === true && objects.length > 1;
+        const displayTitle = leadTitle(lead);
+
+        const card = node(
+          'article',
+          'lead' + (isSent ? ' is-sent' : '') + (isDuplicate ? ' is-duplicate' : '')
+        );
+
+        const head = node('div', 'lead-head');
+        head.appendChild(node('span', 'lead-index', ordinal));
+
+        const titleWrap = node('div', 'lead-title-wrap');
+        titleWrap.appendChild(node('h2', 'lead-title', displayTitle));
+
+        const facts = node('div', 'facts');
+        let numberEl = null;
+
+        if (primary) {
+          const phoneFact = node('span', 'fact');
+          phoneFact.appendChild(node(
+            'span',
+            'fact-label',
+            primary.shared_by > 1 ? 'Общий телефон' : 'Телефон'
+          ));
+          numberEl = node('strong', 'fact-value fact-phone', '+' + primary.digits);
+          phoneFact.appendChild(numberEl);
+          if (primary.shared_by > 1) {
+            phoneFact.appendChild(node(
+              'span',
+              'badge badge-shared',
+              'общий для ' + primary.shared_by + ' объектов'
+            ));
+          }
+          facts.appendChild(phoneFact);
+        }
+
+        if (!isDuplicate) {
+          const categories = Array.isArray(lead.categories) ? lead.categories : [];
+          const categoryFact = node('span', 'fact');
+          categoryFact.appendChild(node('span', 'fact-label', 'Категория'));
+          if (categories.length > 0) {
+            categories.forEach(function (category) {
+              categoryFact.appendChild(node('span', 'chip', category));
+            });
+          } else {
+            categoryFact.appendChild(node('span', 'fact-value', '—'));
+          }
+          facts.appendChild(categoryFact);
+
+          const distanceText = formatDistance(lead.distance_m);
+          if (distanceText) {
+            const distanceFact = node('span', 'fact');
+            distanceFact.appendChild(node('span', 'fact-label', 'Расстояние'));
+            distanceFact.appendChild(node('span', 'fact-value', distanceText));
+            facts.appendChild(distanceFact);
+          }
+
+          if (lead.address) {
+            const addressFact = node('span', 'fact fact-address');
+            addressFact.appendChild(node('span', 'fact-label', 'Адрес'));
+            addressFact.appendChild(node('span', 'fact-value', lead.address));
+            facts.appendChild(addressFact);
+          }
+
+          if (objects[0] && objects[0].maps_url) {
+            const mapsFact = node('span', 'fact');
+            mapsFact.appendChild(node('span', 'fact-label', 'Карты'));
+            mapsFact.appendChild(mapsLink(objects[0].maps_url, objects[0].name));
+            facts.appendChild(mapsFact);
+          }
+        }
+
+        titleWrap.appendChild(facts);
+
+        if (isDuplicate) {
+          const groupObjects = node('div', 'group-objects');
+          objects.forEach(function (obj) {
+            const row = node('div', 'group-object');
+            const rowHead = node('div', 'group-object-head');
+            rowHead.appendChild(node('span', 'group-object-name', obj.name || 'Без названия'));
+            (obj.categories || []).forEach(function (category) {
+              rowHead.appendChild(node('span', 'chip', category));
+            });
+            const distanceText = formatDistance(obj.distance_m);
+            if (distanceText) {
+              rowHead.appendChild(node('span', 'group-object-distance', distanceText));
+            }
+            if (obj.maps_url) {
+              rowHead.appendChild(mapsLink(obj.maps_url, obj.name || ''));
+            }
+            row.appendChild(rowHead);
+            if (obj.address) {
+              row.appendChild(node('div', 'group-object-address', obj.address));
+            }
+            groupObjects.appendChild(row);
+          });
+          titleWrap.appendChild(groupObjects);
+        }
+
+        head.appendChild(titleWrap);
+
+        function markSent(nowSent) {
+          if (nowSent) sent.add(lead.key); else sent.delete(lead.key);
+          persistSent();
+          if (workMode) {
+            if (nowSent) work.deferred.delete(lead.key);
+            saveWorkState();
+            if (liveEl) {
+              liveEl.textContent = (
+                nowSent ? 'Отправлено: ' : 'Отметка снята: '
+              ) + displayTitle + '.';
+            }
+            render();
+            return;
+          }
+          card.classList.toggle('is-sent', nowSent);
+          if (liveEl) {
+            liveEl.textContent = (
+              nowSent ? 'Отмечено как отправленное: ' : 'Отметка снята: '
+            ) + displayTitle + '.';
+          }
+          updateStats();
+          const currentStatus = statusEl.value;
+          if ((currentStatus === 'pending' && nowSent) || (currentStatus === 'sent' && !nowSent)) {
+            render();
+          }
+        }
+
+        if (!workMode) {
+          const checkLabel = node('label', 'check');
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.checked = isSent;
+          checkbox.addEventListener('change', function () {
+            markSent(checkbox.checked);
+          });
+          checkLabel.appendChild(checkbox);
+          checkLabel.appendChild(node('span', '', 'Отправлено'));
+          head.appendChild(checkLabel);
+        }
+        card.appendChild(head);
+
+        const details = document.createElement('details');
+        details.className = 'message-details';
+        details.open = lead.message.length <= 300;
+        const summary = document.createElement('summary');
+        summary.appendChild(node('span', 'summary-title', 'Текст сообщения'));
+        if (lead.rule) summary.appendChild(node('span', 'badge badge-rule', 'шаблон: ' + lead.rule));
+        summary.appendChild(node('span', 'badge badge-chars', lead.message.length + ' симв.'));
+        summary.appendChild(node(
+          'span',
+          'badge ' + (usesPrefill ? 'badge-link' : 'badge-copy'),
+          usesPrefill ? 'ссылка с текстом' : 'копировать вручную'
+        ));
+        const summaryLabel = ['Текст сообщения'];
+        if (lead.rule) summaryLabel.push('шаблон: ' + lead.rule);
+        summaryLabel.push('символов: ' + lead.message.length);
+        summaryLabel.push(usesPrefill ? 'ссылка с текстом' : 'копировать вручную');
+        summary.setAttribute('aria-label', summaryLabel.join('. '));
+        details.appendChild(summary);
+        const messageBody = node('div', 'message-body');
+        const messageTextEl = node('p', 'message-text', lead.message);
+        messageBody.appendChild(messageTextEl);
+        details.appendChild(messageBody);
+        card.appendChild(details);
+
+        const footer = node('div', 'lead-footer');
+
+        function makeCopyNumberButton(className) {
+          const button = node('button', 'btn ' + className, 'Скопировать номер');
+          button.type = 'button';
+          button.addEventListener('click', function () {
+            copyPhone('+' + primary.digits, button, numberEl);
+          });
+          return button;
+        }
+
+        function makeCopyTextButton(className) {
+          const button = node('button', 'btn ' + className, 'Скопировать текст');
+          button.type = 'button';
+          button.addEventListener('click', function () {
+            copyMessage(lead.message, button, messageTextEl);
+          });
+          return button;
+        }
+
+        if (primary) {
+          if (usesPrefill) {
+            const openLink = waLink(primary, 'Открыть чат в WhatsApp', 'btn btn-primary');
+            const arrow = node('span', 'btn-arrow', '↗');
+            arrow.setAttribute('aria-hidden', 'true');
+            openLink.appendChild(arrow);
+            footer.appendChild(openLink);
+            footer.appendChild(makeCopyNumberButton('btn-muted'));
+            footer.appendChild(makeCopyTextButton('btn-muted'));
+          } else {
+            footer.appendChild(makeCopyTextButton('btn-primary'));
+            const openLink = waLink(primary, 'Открыть чат в WhatsApp', 'btn btn-outline');
+            const arrow = node('span', 'btn-arrow', '↗');
+            arrow.setAttribute('aria-hidden', 'true');
+            openLink.appendChild(arrow);
+            footer.appendChild(openLink);
+            footer.appendChild(makeCopyNumberButton('btn-muted'));
+            footer.appendChild(node(
+              'p',
+              'lead-note warn',
+              'Текст длинный: чат откроется без текста — скопируйте текст и вставьте его в чат.'
+            ));
+          }
+        }
+
+        if (phones.length > 1) {
+          const fallback = node('div', 'fallback');
+          fallback.appendChild(node('span', 'fallback-label', 'Запасные номера:'));
+          phones.slice(1).forEach(function (phone) {
+            const link = waLink(phone, phone.original, 'btn btn-fallback');
+            link.setAttribute('aria-label', 'Открыть чат с запасным номером ' + phone.original + ' в WhatsApp');
+            fallback.appendChild(link);
+          });
+          footer.appendChild(fallback);
+        }
+
+        if (Array.isArray(lead.invalid_phones) && lead.invalid_phones.length > 0) {
+          const invalidText = lead.invalid_phones.map(function (phone) {
+            return phone.original + ' (' + phone.error + ')';
+          }).join('; ');
+          footer.appendChild(node('p', 'lead-note error', 'Не распознано: ' + invalidText));
+        }
+
+        card.appendChild(footer);
+
+        if (workMode) {
+          const workActions = node('div', 'work-actions');
+          const sentLabel = node('label', 'check check-work');
+          const sentCheckbox = document.createElement('input');
+          sentCheckbox.type = 'checkbox';
+          sentCheckbox.checked = isSent;
+          sentCheckbox.addEventListener('change', function () {
+            markSent(sentCheckbox.checked);
+          });
+          sentLabel.appendChild(sentCheckbox);
+          sentLabel.appendChild(node('span', '', 'Отправлено'));
+          workActions.appendChild(sentLabel);
+
+          const skipButton = node('button', 'btn btn-skip', 'Пропустить →');
+          skipButton.type = 'button';
+          skipButton.addEventListener('click', function () {
+            work.deferred.add(lead.key);
+            saveWorkState();
+            if (liveEl) liveEl.textContent = 'Пропущено: ' + displayTitle + '.';
+            render();
+          });
+          workActions.appendChild(skipButton);
+          card.appendChild(workActions);
+        }
+
+        return card;
+      }
+
+      const ordinals = new Map();
+      leads.forEach(function (lead, index) {
+        ordinals.set(lead.key, String(index + 1).padStart(2, '0'));
+      });
+
+      function render() {
+        const fragment = document.createDocumentFragment();
+        let visible = 0;
+
+        if (work.active) {
+          const filteredPending = leads.filter(function (lead) {
+            return !sent.has(lead.key) && matchesFilters(lead);
+          });
+          const queue = filteredPending.filter(function (lead) {
+            return !work.deferred.has(lead.key);
+          });
+          if (workProgressEl) {
+            workProgressEl.textContent = 'В очереди: ' + queue.length
+              + ' · пропущено: ' + work.deferred.size;
+          }
+
+          if (queue.length > 0) {
+            const lead = queue[0];
+            fragment.appendChild(createLeadCard(lead, ordinals.get(lead.key) || '', true));
+            visible = 1;
+            emptyEl.hidden = true;
+            if (emptyActionEl) emptyActionEl.hidden = true;
+          } else {
+            emptyEl.hidden = false;
+            const totalPending = leads.filter(function (lead) {
+              return !sent.has(lead.key);
+            }).length;
+            const sentCount = leads.length - totalPending;
+            if (filteredPending.length > 0) {
+              emptyTitleEl.textContent = 'Очередь рабочего режима пройдена';
+              emptyNoteEl.textContent = 'Отправлено: ' + sentCount + ' из ' + leads.length
+                + '. Пропущено: ' + work.deferred.size + ' — они остались неотмеченными.';
+              if (emptyActionEl) emptyActionEl.hidden = false;
+            } else if (totalPending === 0) {
+              emptyTitleEl.textContent = 'Все карточки отправлены';
+              emptyNoteEl.textContent = 'Отправлено: ' + sentCount + ' из ' + leads.length + '.';
+              if (emptyActionEl) emptyActionEl.hidden = true;
+            } else {
+              emptyTitleEl.textContent = 'В текущей выборке карточек нет';
+              emptyNoteEl.textContent = 'Измените поиск или категорию. Не отправлено всего: ' + totalPending + '.';
+              if (emptyActionEl) emptyActionEl.hidden = true;
+            }
+          }
+        } else {
+          if (workProgressEl) {
+            workProgressEl.textContent = 'В очереди: 0 · пропущено: 0';
+          }
+          if (emptyActionEl) emptyActionEl.hidden = true;
+          leads.forEach(function (lead) {
+            if (!matchesFilters(lead)) return;
+            fragment.appendChild(createLeadCard(lead, ordinals.get(lead.key) || '', false));
+            visible += 1;
+          });
+
+          if (visible === 0) {
+            emptyEl.hidden = false;
+            if (leads.length === 0) {
+              emptyTitleEl.textContent = 'Нет отелей для отправки';
+              emptyNoteEl.textContent = 'В исходном файле не нашлось отелей с корректными телефонами. Проверьте hotels.json и messages.toml.';
+            } else {
+              emptyTitleEl.textContent = 'Ничего не найдено';
+              emptyNoteEl.textContent = 'Попробуйте изменить поисковый запрос или фильтры.';
+            }
+          } else {
+            emptyEl.hidden = true;
+          }
+        }
+
+        listEl.replaceChildren(fragment);
+        statVisibleEl.textContent = String(visible);
+        updateStats();
+      }
+
+      function applyFilters() {
+        saveFilters();
+        render();
+      }
+
+      searchEl.addEventListener('input', applyFilters);
+      categoryEl.addEventListener('change', applyFilters);
+      statusEl.addEventListener('change', applyFilters);
+
+      resetEl.addEventListener('click', function () {
+        const hasSent = leads.some(function (lead) { return sent.has(lead.key); });
+        if (!hasSent) return;
+        if (!window.confirm('Снять отметки «Отправлено» у отелей из этого списка? Отправленные сообщения это не отменит.')) return;
+        leads.forEach(function (lead) { sent.delete(lead.key); });
+        persistSent();
+        if (liveEl) liveEl.textContent = 'Отметки отправленных сброшены.';
+        render();
+      });
+
+      if (workToggleEl) {
+        workToggleEl.addEventListener('click', function () {
+          if (work.active) {
+            work.active = false;
+            work.deferred.clear();
+            statusEl.disabled = false;
+            statusEl.value = work.previousStatus || 'all';
+            saveWorkState();
+            syncWorkUi();
+            saveFilters();
+            render();
+          } else {
+            work.previousStatus = ['all', 'pending', 'sent'].indexOf(statusEl.value) !== -1
+              ? statusEl.value
+              : 'all';
+            work.deferred.clear();
+            work.active = true;
+            statusEl.value = 'pending';
+            saveWorkState();
+            syncWorkUi();
+            saveFilters();
+            render();
+          }
+        });
+      }
+
+      if (emptyActionEl) {
+        emptyActionEl.addEventListener('click', function () {
+          work.deferred.clear();
+          saveWorkState();
+          if (liveEl) liveEl.textContent = 'Пропущенные карточки возвращены в очередь.';
+          render();
+        });
+      }
+
+      populateCategories();
+      setSourceNote();
+      renderSkipped();
+
+      const storedFilters = readFilters();
+      if (storedFilters) {
+        if (typeof storedFilters.search === 'string') {
+          searchEl.value = storedFilters.search;
+        }
+        if (typeof storedFilters.category === 'string' && Array.from(categoryEl.options).some(function (option) {
+          return option.value === storedFilters.category;
+        })) {
+          categoryEl.value = storedFilters.category;
+        }
+        if (['all', 'pending', 'sent'].indexOf(storedFilters.status) !== -1) {
+          statusEl.value = storedFilters.status;
+        }
+      }
+
+      syncWorkUi();
+      render();
+    })();
+  </script>
+</body>
+</html>
